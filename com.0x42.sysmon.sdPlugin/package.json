@@ -1,0 +1,15 @@
+{
+  "name": "com.0x42.sysmon",
+  "version": "1.0.0",
+  "description": "System monitor plugin for OpenDeck",
+  "main": "plugin.js",
+  "scripts": {
+    "setup": "node setup.js"
+  },
+  "dependencies": {
+    "ws": "^8.17.0"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

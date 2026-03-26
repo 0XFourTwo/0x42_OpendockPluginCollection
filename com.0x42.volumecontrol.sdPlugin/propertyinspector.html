@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>Volume Control Settings</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: #1e1e1e;
+      color: #ccc;
+      padding: 14px;
+    }
+    label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #aaa;
+      margin-bottom: 6px;
+    }
+    select {
+      width: 100%;
+      background: #2e2e2e;
+      color: #eee;
+      border: 1px solid #444;
+      border-radius: 4px;
+      padding: 7px 10px;
+      font-size: 13px;
+      cursor: pointer;
+      appearance: none;
+    }
+    select:focus { outline: none; border-color: #66AAFF; }
+  </style>
+</head>
+<body>
+  <div style="margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #2a2a2a">
+    <label style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#aaa;display:block;margin-bottom:6px">Label</label>
+    <input type="text" id="label_text" placeholder="VOLUME" style="background:#2e2e2e;color:#eee;border:1px solid #444;border-radius:4px;padding:5px 8px;font-size:12px;font-family:inherit;width:100%;margin-bottom:6px;box-sizing:border-box"/>
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:11px;color:#aaa">
+      <input type="checkbox" id="show_label" checked>
+      Show label on button
+    </label>
+  </div>
+
+  <label for="target">Volume Target</label>
+  <select id="target">
+    <option value="output">System (Output)</option>
+    <option value="input">Microphone (Input)</option>
+  </select>
+
+  <div style="margin-top:14px">
+    <label style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#aaa;display:block;margin-bottom:6px">Theme</label>
+    <select id="theme">
+      <option value="blue">Blue</option>
+      <option value="green">Green</option>
+      <option value="yellow">Yellow</option>
+      <option value="red">Red</option>
+      <option value="purple">Purple</option>
+      <option value="pink">Pink</option>
+      <option value="white">White</option>
+      <option value="grey">Grey</option>
+      <option value="orange">Orange</option>
+    </select>
+  </div>
+
+  <div style="margin-top:14px">
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+      <input type="checkbox" id="debugLog">
+      <span>Enable debug logging (log/debug.log)</span>
+    </label>
+  </div>
+
+  <script>
+    let ws, uuid;
+
+    function connectElgatoStreamDeckSocket(port, inUUID, registerEvent, info, actionInfo) {
+      uuid = inUUID;
+      ws   = new WebSocket('ws://127.0.0.1:' + port);
+
+      ws.onopen = () => {
+        ws.send(JSON.stringify({ event: registerEvent, uuid }));
+        const ai       = JSON.parse(actionInfo);
+        const settings = (ai.payload && ai.payload.settings) || {};
+        applySettings(settings);
+      };
+
+      ws.onmessage = (ev) => {
+        const msg = JSON.parse(ev.data);
+        if (msg.event === 'didReceiveSettings') {
+          applySettings(msg.payload.settings || {});
+        }
+      };
+    }
+
+    function applySettings(settings) {
+      document.getElementById('target').value     = settings.target || 'output';
+      document.getElementById('label_text').value = settings.label_text || '';
+      if (settings.show_label != null) document.getElementById('show_label').checked = !!settings.show_label;
+      if (settings.debugLog   != null) document.getElementById('debugLog').checked   = !!settings.debugLog;
+      if (settings.theme) document.getElementById('theme').value = settings.theme;
+    }
+
+    function saveSettings() {
+      ws.send(JSON.stringify({
+        event:   'setSettings',
+        context: uuid,
+        payload: {
+          target:     document.getElementById('target').value,
+          label_text: document.getElementById('label_text').value,
+          show_label: document.getElementById('show_label').checked,
+          debugLog:   document.getElementById('debugLog').checked,
+          theme:      document.getElementById('theme').value,
+        },
+      }));
+    }
+
+    document.getElementById('target').addEventListener('change', saveSettings);
+    document.getElementById('label_text').addEventListener('input', saveSettings);
+    document.getElementById('label_text').addEventListener('blur',  saveSettings);
+    document.getElementById('show_label').addEventListener('change', saveSettings);
+    document.getElementById('debugLog').addEventListener('change', saveSettings);
+    document.getElementById('theme').addEventListener('change', saveSettings);
+  </script>
+</body>
+</html>

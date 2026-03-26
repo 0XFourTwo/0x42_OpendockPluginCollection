@@ -1,0 +1,53 @@
+{
+  "SDKVersion": 2,
+  "Author": "0xFourTwo",
+  "Description": "Displays system statistics: CPU, RAM, disk, and network.",
+  "Name": "System Monitor",
+  "UUID": "com.0x42.sysmon",
+  "Version": "1.0.0",
+  "Category": "0xFourTwo's collection",
+  "Icon": "images/icon",
+  "CategoryIcon": "images/icon",
+  "CodePathWin": "plugin.js",
+  "CodePathMac": "plugin.js",
+  "CodePathLin": "plugin.js",
+  "Actions": [
+    {
+      "Name": "System Monitor",
+      "UUID": "com.0x42.sysmon.stats",
+      "Icon": "images/icon",
+      "Tooltip": "Cycles through CPU, RAM, disk, and network statistics.",
+      "PropertyInspectorPath": "propertyinspector.html",
+      "Controllers": [
+        "Keypad",
+        "Knob"
+      ],
+      "States": [
+        {
+          "Image": "images/icon",
+          "Name": "Default"
+        }
+      ]
+    }
+  ],
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    },
+    {
+      "Platform": "mac",
+      "MinimumVersion": "10.11"
+    },
+    {
+      "Platform": "linux",
+      "MinimumVersion": ""
+    }
+  ],
+  "Software": {
+    "MinimumVersion": "5.0"
+  },
+  "Nodejs": {
+    "Version": "20"
+  }
+}

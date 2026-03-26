@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>IR Control Settings</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: #1e1e1e;
+      color: #ccc;
+      padding: 14px;
+      font-size: 12px;
+    }
+    .section { margin-bottom: 14px; }
+    .section-title {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #aaa;
+      margin-bottom: 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #2a2a2a;
+    }
+    .row { display: flex; flex-direction: column; margin-bottom: 8px; }
+    label { font-size: 11px; color: #aaa; margin-bottom: 3px; }
+    input, select, textarea {
+      width: 100%;
+      background: #2e2e2e;
+      color: #eee;
+      border: 1px solid #444;
+      border-radius: 4px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+    textarea { resize: vertical; min-height: 48px; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #66AAFF; }
+    input[type="password"] { letter-spacing: 0.1em; }
+    button {
+      width: 100%;
+      background: #1a3a5c;
+      color: #66AAFF;
+      border: 1px solid #2a5a8c;
+      border-radius: 4px;
+      padding: 7px 8px;
+      font-size: 12px;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    button:hover   { background: #1e4470; }
+    button:disabled { opacity: 0.5; cursor: default; }
+    .status {
+      font-size: 10px;
+      margin-top: 6px;
+      padding: 5px 7px;
+      border-radius: 3px;
+      display: none;
+    }
+    .status.ok      { display: block; background: #0f2a0f; color: #66FF88; border: 1px solid #1a4a1a; }
+    .status.err     { display: block; background: #2a0f0f; color: #FF6666; border: 1px solid #4a1a1a; }
+    .status.loading { display: block; background: #0f1a2a; color: #66AAFF; border: 1px solid #1a3a5c; }
+    select.pick { margin-top: 4px; display: none; }
+    .hint { font-size: 10px; color: #aaa; margin-top: 10px; line-height: 1.5; }
+    .device-hint {
+      font-size: 10px;
+      color: #999;
+      margin-top: 5px;
+      padding: 6px 8px;
+      background: #1a1a2a;
+      border: 1px solid #2a2a3a;
+      border-radius: 4px;
+      line-height: 1.6;
+    }
+    .device-hint strong { color: #88AACC; }
+  </style>
+</head>
+<body>
+
+  <div class="section">
+    <div class="section-title">Label</div>
+    <div class="row">
+      <label>Label text</label>
+      <input type="text" id="label_text" placeholder="IR CONTROL"/>
+    </div>
+    <div class="check-row">
+      <input type="checkbox" id="showLabel" checked/>
+      <label for="showLabel">Show label on button</label>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Tuya Credentials</div>
+    <div class="row">
+      <label>Region</label>
+      <input id="region" type="text" list="region-options" placeholder="e.g. eu"/>
+      <datalist id="region-options">
+        <option value="eu">Europe</option>
+        <option value="us">Americas</option>
+        <option value="cn">China</option>
+        <option value="in">India</option>
+        <option value="sg">Singapore</option>
+      </datalist>
+    </div>
+    <div class="row">
+      <label>Access ID</label>
+      <input id="access_id" type="text" placeholder="Client ID from Tuya console"/>
+    </div>
+    <div class="row">
+      <label>Access Secret</label>
+      <input id="access_secret" type="password" placeholder="Client Secret"/>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Device</div>
+    <div class="row">
+      <label>IR Blaster Device ID</label>
+      <input id="device_id" type="text" placeholder="Device ID"/>
+      <div class="device-hint">
+        Find it in the <strong>Smart Life / Tuya app</strong>:<br/>
+        Tap your IR blaster → tap <strong>···</strong> (top right) → <strong>Device Info</strong> → copy <strong>Virtual ID</strong>.
+      </div>
+    </div>
+    <div class="row">
+      <label>Remote</label>
+      <input id="remote_id" type="text" placeholder="Remote ID or name (e.g. My TV)"/>
+      <button id="btn-discover-remotes">Discover Remotes</button>
+      <div id="status-remotes" class="status"></div>
+      <select id="pick-remote" class="pick" size="4"></select>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Actions</div>
+    <div class="row">
+      <label>Button Sequence — key names or IDs (comma-separated)</label>
+      <textarea id="key_sequence" placeholder="e.g. Power, Volume Up, Mute&#10;Rotating cycles through this list"></textarea>
+      <button id="btn-discover-keys">Discover Keys</button>
+      <div id="status-keys" class="status"></div>
+      <select id="pick-keys" class="pick" size="5" multiple></select>
+      <button id="btn-add-keys" style="display:none; margin-top:4px;">Add Selected to Sequence</button>
+    </div>
+  </div>
+
+  <div class="section" style="margin-top:14px">
+    <div class="section-title">Advanced</div>
+    <div class="row">
+      <label>API Version</label>
+      <select id="api_version">
+        <option value="">v2.0 (default) — raw command</option>
+        <option value="v1.0">v1.0 — standard command</option>
+        <option value="auto">auto — detect by remote type</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="hint">
+    Remote and key fields accept the raw ID or the name from the app.<br/>
+    Rotating right advances through the sequence; left goes back.<br/>
+    Press the dial to show remote info and all configured keys.
+  </div>
+
+  <div class="section" style="margin-top:14px">
+    <label>Theme</label>
+    <select id="theme">
+      <option value="blue">Blue</option>
+      <option value="green">Green</option>
+      <option value="yellow">Yellow</option>
+      <option value="red">Red</option>
+      <option value="purple">Purple</option>
+      <option value="pink">Pink</option>
+      <option value="white">White</option>
+      <option value="grey">Grey</option>
+      <option value="orange">Orange</option>
+    </select>
+  </div>
+
+  <div class="section" style="margin-top:14px">
+    <div class="section-title">Debug</div>
+    <div class="check-row">
+      <input type="checkbox" id="debugLog"/>
+      <label for="debugLog">Enable debug logging (log/debug.log)</label>
+    </div>
+  </div>
+
+  <script>
+    const FIELDS = ['label_text','region','access_id','access_secret','device_id','remote_id','key_sequence','api_version'];
+    const CHECKBOXES = ['debugLog', 'showLabel'];
+    let ws, uuid, actionStr;
+
+    /* ---- WebSocket ---- */
+    function connectElgatoStreamDeckSocket(port, inUUID, registerEvent, info, actionInfo) {
+      uuid      = inUUID;
+      const ai  = JSON.parse(actionInfo);
+      actionStr = ai.action || '';
+      ws = new WebSocket('ws://127.0.0.1:' + port);
+      ws.onopen = () => {
+        ws.send(JSON.stringify({ event: registerEvent, uuid }));
+        applySettings((ai.payload && ai.payload.settings) || {});
+      };
+      ws.onmessage = (ev) => {
+        const msg = JSON.parse(ev.data);
+        if (msg.event === 'didReceiveSettings')       applySettings(msg.payload.settings || {});
+        if (msg.event === 'sendToPropertyInspector')  handlePluginMessage(msg.payload || {});
+      };
+    }
+
+    function applySettings(s) {
+      FIELDS.forEach(id => {
+        document.getElementById(id).value = s[id] || '';
+      });
+      if (s.debugLog   != null) document.getElementById('debugLog').checked   = !!s.debugLog;
+      if (s.showLabel  != null) document.getElementById('showLabel').checked  = !!s.showLabel;
+      if (s.theme      != null) document.getElementById('theme').value        = s.theme;
+    }
+
+    function saveSettings() {
+      const payload = {};
+      FIELDS.forEach(id => { payload[id] = document.getElementById(id).value.trim(); });
+      CHECKBOXES.forEach(id => { payload[id] = document.getElementById(id).checked; });
+      payload.theme = document.getElementById('theme').value;
+      ws.send(JSON.stringify({ event: 'setSettings', context: uuid, payload }));
+    }
+
+    function sendToPlugin(payload) {
+      ws.send(JSON.stringify({ event: 'sendToPlugin', action: actionStr, context: uuid, payload }));
+    }
+
+    function currentSettings() {
+      const s = {};
+      FIELDS.forEach(id => { s[id] = document.getElementById(id).value.trim(); });
+      return s;
+    }
+
+    function setStatus(id, type, msg) {
+      const el = document.getElementById(id);
+      el.className   = 'status ' + type;
+      el.textContent = msg;
+    }
+
+    function buildPick(selectEl, items, labelFn, valueFn) {
+      selectEl.innerHTML = '';
+      items.forEach(item => {
+        const opt       = document.createElement('option');
+        opt.value       = valueFn(item);
+        opt.textContent = labelFn(item);
+        selectEl.appendChild(opt);
+      });
+      selectEl.style.display = 'block';
+    }
+
+    FIELDS.forEach(id => {
+      document.getElementById(id).addEventListener('change', saveSettings);
+      document.getElementById(id).addEventListener('blur',   saveSettings);
+    });
+    CHECKBOXES.forEach(id => {
+      document.getElementById(id).addEventListener('change', saveSettings);
+    });
+    document.getElementById('theme').addEventListener('change', saveSettings);
+
+    /* ---- Responses from plugin.js ---- */
+    function handlePluginMessage(payload) {
+      if (payload.type === 'remotes') {
+        document.getElementById('btn-discover-remotes').disabled = false;
+        if (!payload.ok) { setStatus('status-remotes', 'err', 'Error: ' + (payload.error || 'unknown')); return; }
+        const remotes = payload.remotes || [];
+        if (!remotes.length) { setStatus('status-remotes', 'err', 'No remotes found.'); return; }
+        buildPick(
+          document.getElementById('pick-remote'),
+          remotes,
+          r => `${r.name}  (${r.id})`,
+          r => r.id   // ← store actual ID so keys API works
+        );
+        setStatus('status-remotes', 'ok', `Found ${remotes.length} remote(s) — select one:`);
+      }
+
+      if (payload.type === 'keys') {
+        document.getElementById('btn-discover-keys').disabled = false;
+        const addBtn = document.getElementById('btn-add-keys');
+        if (!payload.ok) { setStatus('status-keys', 'err', 'Error: ' + (payload.error || 'unknown')); return; }
+        const keys = payload.keys || [];
+        if (!keys.length) { setStatus('status-keys', 'err', 'No keys found.'); return; }
+        buildPick(
+          document.getElementById('pick-keys'),
+          keys,
+          k => `${k.name}  (id: ${k.id})`,
+          k => k.name   // store name — ir.py resolves names to IDs when sending
+        );
+        addBtn.style.display = 'block';
+        setStatus('status-keys', 'ok', `Found ${keys.length} key(s) — select to add:`);
+      }
+    }
+
+    /* ---- Discover Remotes ---- */
+    document.getElementById('btn-discover-remotes').addEventListener('click', () => {
+      const s = currentSettings();
+      if (!s.device_id) { setStatus('status-remotes', 'err', 'Select or enter a Device ID first.'); return; }
+      if (!s.access_id || !s.access_secret || !s.region) { setStatus('status-remotes', 'err', 'Fill in credentials first.'); return; }
+      document.getElementById('btn-discover-remotes').disabled = true;
+      setStatus('status-remotes', 'loading', 'Fetching remotes…');
+      sendToPlugin({ type: 'discoverRemotes', ...s });
+    });
+
+    document.getElementById('pick-remote').addEventListener('change', () => {
+      const val = document.getElementById('pick-remote').value;
+      if (val) {
+        document.getElementById('remote_id').value = val;
+        saveSettings();
+        // Auto-hide key picks since remote changed
+        document.getElementById('pick-keys').style.display   = 'none';
+        document.getElementById('btn-add-keys').style.display = 'none';
+        document.getElementById('status-keys').className     = 'status';
+      }
+    });
+
+    /* ---- Discover Keys ---- */
+    document.getElementById('btn-discover-keys').addEventListener('click', () => {
+      const s = currentSettings();
+      if (!s.device_id || !s.remote_id) { setStatus('status-keys', 'err', 'Select or enter Device ID and Remote first.'); return; }
+      if (!s.access_id || !s.access_secret || !s.region) { setStatus('status-keys', 'err', 'Fill in credentials first.'); return; }
+      document.getElementById('btn-discover-keys').disabled = true;
+      setStatus('status-keys', 'loading', 'Fetching keys…');
+      sendToPlugin({ type: 'discoverKeys', ...s });
+    });
+
+    document.getElementById('btn-add-keys').addEventListener('click', () => {
+      const pick     = document.getElementById('pick-keys');
+      const field    = document.getElementById('key_sequence');
+      const selected = Array.from(pick.selectedOptions).map(o => o.value);
+      if (!selected.length) return;
+      const current  = field.value.split(',').map(s => s.trim()).filter(Boolean);
+      const merged   = [...current, ...selected.filter(k => !current.includes(k))];
+      field.value    = merged.join(', ');
+      saveSettings();
+    });
+  </script>
+</body>
+</html>

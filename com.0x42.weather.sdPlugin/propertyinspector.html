@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>Weather Settings</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; background: #1e1e1e; color: #ccc; padding: 14px; font-size: 12px; }
+    .section { margin-bottom: 14px; }
+    .section-title { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #aaa; margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px solid #2a2a2a; }
+    .row { display: flex; flex-direction: column; margin-bottom: 6px; }
+    label { font-size: 11px; color: #aaa; margin-bottom: 3px; }
+    input[type="text"], input[type="number"], input[type="password"], select {
+      width: 100%; background: #2e2e2e; color: #eee; border: 1px solid #444;
+      border-radius: 4px; padding: 5px 8px; font-size: 12px; font-family: inherit;
+    }
+    option { background: #2e2e2e; color: #eee; }
+    input:focus, select:focus { outline: none; border-color: #FFB030; }
+    .inline-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .inline-row label { margin: 0; white-space: nowrap; flex-shrink: 0; }
+    .inline-row select { flex: 1; }
+    .inline-row input[type="number"] { width: 60px; flex-shrink: 0; }
+    .check-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .check-row input[type="checkbox"] { width: auto; margin: 0; }
+    .check-row label { margin: 0; font-size: 11px; color: #aaa; }
+    .hint { font-size: 10px; color: #aaa; margin-top: 3px; line-height: 1.4; }
+
+    /* Per-city block */
+    .city-block { margin-bottom: 10px; }
+    .city-block label { display: block; font-size: 11px; color: #aaa; margin-bottom: 3px; }
+    .city-inputs { display: flex; gap: 6px; align-items: flex-start; }
+    .city-inputs input { flex: 1; }
+    .city-extra { margin-top: 5px; display: flex; gap: 6px; align-items: center; }
+    .city-extra input { flex: 1; font-size: 11px; padding: 3px 7px; color: #bbb; }
+    .city-status { font-size: 10px; line-height: 1.4; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .city-status.ok   { color: #44CC88; }
+    .city-status.err  { color: #DD4444; }
+    .city-status.busy { color: #888; }
+    .check-btn {
+      background: #2e2e2e; color: #aaa; border: 1px solid #444;
+      border-radius: 4px; padding: 3px 8px; font-size: 10px;
+      font-family: inherit; cursor: pointer; flex-shrink: 0; white-space: nowrap;
+    }
+    .check-btn:hover { border-color: #FFB030; color: #eee; }
+  </style>
+</head>
+<body>
+
+  <div class="section">
+    <div class="section-title">OpenWeatherMap</div>
+    <div class="row">
+      <label>API Key</label>
+      <input type="password" id="api_key" placeholder="Paste your free API key here" autocomplete="off"/>
+      <p class="hint">Free key at <a href="https://openweathermap.org" target="_blank" rel="noopener" style="color:#66AAFF">openweathermap.org</a> — sign up, then copy from "My API keys".</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Cities</div>
+    <div class="inline-row" style="margin-bottom:10px">
+      <label>Number of cities</label>
+      <select id="num_cities">
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+      </select>
+    </div>
+
+    <div class="city-block" id="city1_row">
+      <label>City 1</label>
+      <input type="text" id="city1" placeholder="e.g. London or London,GB"/>
+      <div class="city-extra">
+        <input type="text" id="city1_label" placeholder="Label (optional, e.g. Home)"/>
+        <button class="check-btn" onclick="checkCity(1)">Check</button>
+        <span class="city-status" id="city1_status"></span>
+      </div>
+    </div>
+
+    <div class="city-block" id="city2_row" style="display:none">
+      <label>City 2</label>
+      <input type="text" id="city2" placeholder="e.g. New York,US"/>
+      <div class="city-extra">
+        <input type="text" id="city2_label" placeholder="Label (optional, e.g. Work)"/>
+        <button class="check-btn" onclick="checkCity(2)">Check</button>
+        <span class="city-status" id="city2_status"></span>
+      </div>
+    </div>
+
+    <div class="city-block" id="city3_row" style="display:none">
+      <label>City 3</label>
+      <input type="text" id="city3" placeholder="e.g. Tokyo,JP"/>
+      <div class="city-extra">
+        <input type="text" id="city3_label" placeholder="Label (optional)"/>
+        <button class="check-btn" onclick="checkCity(3)">Check</button>
+        <span class="city-status" id="city3_status"></span>
+      </div>
+    </div>
+
+    <div class="city-block" id="city4_row" style="display:none">
+      <label>City 4</label>
+      <input type="text" id="city4" placeholder="e.g. Sydney,AU"/>
+      <div class="city-extra">
+        <input type="text" id="city4_label" placeholder="Label (optional)"/>
+        <button class="check-btn" onclick="checkCity(4)">Check</button>
+        <span class="city-status" id="city4_status"></span>
+      </div>
+    </div>
+
+    <div class="city-block" id="city5_row" style="display:none">
+      <label>City 5</label>
+      <input type="text" id="city5" placeholder="e.g. Dubai,AE"/>
+      <div class="city-extra">
+        <input type="text" id="city5_label" placeholder="Label (optional)"/>
+        <button class="check-btn" onclick="checkCity(5)">Check</button>
+        <span class="city-status" id="city5_status"></span>
+      </div>
+    </div>
+
+    <p class="hint" style="margin-top:4px">Use "City,CountryCode" to avoid ambiguity, e.g. "Paris,FR"</p>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Display</div>
+    <div class="inline-row">
+      <label>Units</label>
+      <select id="units">
+        <option value="metric">Celsius (°C)</option>
+        <option value="imperial">Fahrenheit (°F)</option>
+        <option value="standard">Kelvin (K)</option>
+      </select>
+    </div>
+    <div class="inline-row">
+      <label>Refresh every (min)</label>
+      <input type="number" id="refresh_minutes" min="1" max="60" value="10"/>
+    </div>
+  </div>
+
+  <div class="section">
+    <label>Theme</label>
+    <select id="theme">
+      <option value="blue">Blue</option>
+      <option value="green">Green</option>
+      <option value="yellow">Yellow</option>
+      <option value="red">Red</option>
+      <option value="purple">Purple</option>
+      <option value="pink">Pink</option>
+      <option value="white">White</option>
+      <option value="grey">Grey</option>
+      <option value="orange">Orange</option>
+    </select>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Debug</div>
+    <div class="check-row">
+      <input type="checkbox" id="debugLog"/>
+      <label for="debugLog">Enable debug logging (log/debug.log)</label>
+    </div>
+  </div>
+
+  <script>
+    let ws, uuid;
+
+    function updateCityVisibility() {
+      const n = parseInt(document.getElementById('num_cities').value) || 1;
+      for (let i = 2; i <= 5; i++) {
+        document.getElementById(`city${i}_row`).style.display = i <= n ? '' : 'none';
+      }
+    }
+
+    function connectElgatoStreamDeckSocket(port, inUUID, registerEvent, info, actionInfo) {
+      uuid = inUUID;
+      const ai = JSON.parse(actionInfo);
+      ws = new WebSocket('ws://127.0.0.1:' + port);
+      ws.onopen = () => {
+        ws.send(JSON.stringify({ event: registerEvent, uuid }));
+        applySettings((ai.payload && ai.payload.settings) || {});
+      };
+      ws.onmessage = (ev) => {
+        const msg = JSON.parse(ev.data);
+        if (msg.event === 'didReceiveSettings') applySettings(msg.payload.settings || {});
+      };
+    }
+
+    function applySettings(s) {
+      document.getElementById('api_key').value         = s.api_key  || '';
+      // Support legacy `city` key as city1
+      document.getElementById('city1').value           = s.city1 || s.city || '';
+      document.getElementById('city2').value           = s.city2 || '';
+      document.getElementById('city3').value           = s.city3 || '';
+      document.getElementById('city4').value           = s.city4 || '';
+      document.getElementById('city5').value           = s.city5 || '';
+      // Per-city labels
+      document.getElementById('city1_label').value     = s.city1_label || '';
+      document.getElementById('city2_label').value     = s.city2_label || '';
+      document.getElementById('city3_label').value     = s.city3_label || '';
+      document.getElementById('city4_label').value     = s.city4_label || '';
+      document.getElementById('city5_label').value     = s.city5_label || '';
+      document.getElementById('debugLog').checked      = !!s.debugLog;
+      document.getElementById('refresh_minutes').value = s.refresh_minutes || 10;
+      const themeEl = document.getElementById('theme');
+      if (s.theme) themeEl.value = s.theme;
+      if (!themeEl.value) themeEl.value = 'blue';
+
+      const unitsEl = document.getElementById('units');
+      if (s.units) unitsEl.value = s.units;
+      if (!unitsEl.value) unitsEl.selectedIndex = 0;
+
+      const ncEl = document.getElementById('num_cities');
+      if (s.num_cities) ncEl.value = s.num_cities;
+      if (!ncEl.value) ncEl.selectedIndex = 0;
+      updateCityVisibility();
+    }
+
+    function saveSettings() {
+      if (!ws) return;
+      const payload = {
+        api_key:         document.getElementById('api_key').value.trim(),
+        num_cities:      document.getElementById('num_cities').value,
+        city1:           document.getElementById('city1').value.trim(),
+        city2:           document.getElementById('city2').value.trim(),
+        city3:           document.getElementById('city3').value.trim(),
+        city4:           document.getElementById('city4').value.trim(),
+        city5:           document.getElementById('city5').value.trim(),
+        city1_label:     document.getElementById('city1_label').value.trim(),
+        city2_label:     document.getElementById('city2_label').value.trim(),
+        city3_label:     document.getElementById('city3_label').value.trim(),
+        city4_label:     document.getElementById('city4_label').value.trim(),
+        city5_label:     document.getElementById('city5_label').value.trim(),
+        units:           document.getElementById('units').value,
+        refresh_minutes: Math.max(1, parseInt(document.getElementById('refresh_minutes').value, 10) || 10),
+        theme:           document.getElementById('theme').value,
+        debugLog:        document.getElementById('debugLog').checked,
+      };
+      ws.send(JSON.stringify({ event: 'setSettings', context: uuid, payload }));
+    }
+
+    function checkCity(n) {
+      const apiKey = document.getElementById('api_key').value.trim();
+      const city   = document.getElementById(`city${n}`).value.trim();
+      const units  = document.getElementById('units').value;
+      const el     = document.getElementById(`city${n}_status`);
+      if (!apiKey) { el.className = 'city-status err'; el.textContent = 'Need API key'; return; }
+      if (!city)   { el.className = 'city-status err'; el.textContent = 'Enter a city'; return; }
+      el.className = 'city-status busy'; el.textContent = 'Checking…';
+      const q   = encodeURIComponent(city);
+      const url = `https://api.openweathermap.org/data/2.5/weather?q=${q}&appid=${encodeURIComponent(apiKey)}&units=${units}`;
+      fetch(url)
+        .then(r => r.json())
+        .then(json => {
+          if (json.cod && json.cod !== 200 && json.cod !== '200') {
+            el.className = 'city-status err';
+            const cod = String(json.cod);
+            el.textContent = cod === '401' ? 'Key not active yet' : String(json.message || cod);
+          } else {
+            const temp = Math.round(json.main.temp);
+            const unit = units === 'imperial' ? '°F' : units === 'standard' ? 'K' : '°C';
+            el.className = 'city-status ok';
+            el.textContent = `${json.name}: ${temp}${unit}`;
+          }
+        })
+        .catch(() => { el.className = 'city-status err'; el.textContent = 'Network error'; });
+    }
+
+    // Wire events
+    document.getElementById('num_cities').addEventListener('change', () => {
+      updateCityVisibility();
+      saveSettings();
+    });
+    ['input', 'blur'].forEach(ev => {
+      document.getElementById('api_key').addEventListener(ev, saveSettings);
+    });
+    for (let i = 1; i <= 5; i++) {
+      ['input', 'blur'].forEach(ev => {
+        document.getElementById(`city${i}`).addEventListener(ev, saveSettings);
+        document.getElementById(`city${i}_label`).addEventListener(ev, saveSettings);
+      });
+    }
+    document.getElementById('units').addEventListener('change',           saveSettings);
+    document.getElementById('refresh_minutes').addEventListener('change', saveSettings);
+    document.getElementById('theme').addEventListener('change',           saveSettings);
+    document.getElementById('debugLog').addEventListener('change',        saveSettings);
+  </script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# Node.js dependencies
+node_modules/
+
+# Runtime log directories (created automatically by plugins)
+log/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*~

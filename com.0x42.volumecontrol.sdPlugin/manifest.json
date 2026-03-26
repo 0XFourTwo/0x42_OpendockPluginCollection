@@ -1,0 +1,54 @@
+{
+  "SDKVersion": 2,
+  "Author": "0xFourTwo",
+  "Description": "Rotary dial volume control with mute toggle.",
+  "Name": "Volume Control",
+  "UUID": "com.0x42.volumecontrol",
+  "Version": "1.0.0",
+  "Category": "0xFourTwo's collection",
+  "Icon": "images/icon",
+  "CategoryIcon": "images/icon",
+  "CodePathWin": "plugin.js",
+  "CodePathMac": "plugin.js",
+  "CodePathLin": "plugin.js",
+  "Actions": [
+    {
+      "Name": "Volume Control",
+      "UUID": "com.0x42.volumecontrol.action",
+      "Icon": "images/icon",
+      "Tooltip": "Rotate to adjust volume. Press to toggle mute.",
+      "PropertyInspectorPath": "propertyinspector.html",
+      "Controllers": [
+        "Keypad",
+        "Knob",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Image": "images/icon",
+          "Name": "Default"
+        }
+      ]
+    }
+  ],
+  "OS": [
+    {
+      "Platform": "linux",
+      "MinimumVersion": ""
+    },
+    {
+      "Platform": "mac",
+      "MinimumVersion": ""
+    },
+    {
+      "Platform": "windows",
+      "MinimumVersion": ""
+    }
+  ],
+  "Software": {
+    "MinimumVersion": "5.0"
+  },
+  "Nodejs": {
+    "Version": "20"
+  }
+}

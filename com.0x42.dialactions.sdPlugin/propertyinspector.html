@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { font-family: ui-sans-serif, sans-serif; font-size: 13px; color: #ccc; margin: 16px; }
+    label { display: block; margin-bottom: 4px; color: #aaa; }
+    select, input[type="text"] { width: 100%; background: #2a2a3e; color: #ccc; border: 1px solid #444; border-radius: 4px; padding: 5px 8px; font-size: 13px; margin-bottom: 12px; box-sizing: border-box; }
+    .section { margin-bottom: 14px; }
+    .hint { color: #999; font-size: 11px; margin-top: -8px; margin-bottom: 12px; }
+    :root { color-scheme: dark; }
+  </style>
+</head>
+<body>
+  <div class="section">
+    <label>Default mode on start</label>
+    <select id="defaultMode">
+      <option value="0">Scroll (vertical)</option>
+      <option value="1">H.Scroll (horizontal)</option>
+      <option value="2">Zoom</option>
+    </select>
+  </div>
+
+  <div class="section">
+    <label>Scroll: rotate right →</label>
+    <select id="scrollDir">
+      <option value="down">Scroll down</option>
+      <option value="up">Scroll up</option>
+    </select>
+  </div>
+
+  <div class="section">
+    <label>H.Scroll: rotate right →</label>
+    <select id="hscrollDir">
+      <option value="right">Scroll right</option>
+      <option value="left">Scroll left</option>
+    </select>
+  </div>
+
+  <div class="section">
+    <label>Zoom: rotate right →</label>
+    <select id="zoomDir">
+      <option value="in">Zoom in</option>
+      <option value="out">Zoom out</option>
+    </select>
+  </div>
+
+  <div class="section">
+    <label>Label override (leave blank to show mode name)</label>
+    <input type="text" id="label_text" placeholder="e.g. DIAL"/>
+    <label><input type="checkbox" id="show_label" checked style="margin-right:6px">Show label on button</label>
+    <label style="margin-top:6px"><input type="checkbox" id="show_hint" checked style="margin-right:6px">Show "press: switch mode" hint</label>
+  </div>
+
+  <div class="section">
+    <label>Theme</label>
+    <select id="theme">
+      <option value="blue">Blue</option>
+      <option value="green">Green</option>
+      <option value="yellow">Yellow</option>
+      <option value="red">Red</option>
+      <option value="purple">Purple</option>
+      <option value="pink">Pink</option>
+      <option value="white">White</option>
+      <option value="grey">Grey</option>
+      <option value="orange">Orange</option>
+    </select>
+  </div>
+
+  <div class="section">
+    <label><input type="checkbox" id="debugLog" style="margin-right:6px">Enable debug logging (log/debug.log)</label>
+  </div>
+
+  <script>
+    const sdpi = window.connectElgatoStreamDeckSocket
+      ? window.connectElgatoStreamDeckSocket
+      : null;
+
+    let ws, ctx;
+
+    function sendSettings() {
+      if (!ws || ws.readyState !== 1) return;
+      ws.send(JSON.stringify({
+        event: 'setSettings',
+        context: ctx,
+        payload: {
+          defaultMode: parseInt(document.getElementById('defaultMode').value, 10),
+          scrollDir:   document.getElementById('scrollDir').value,
+          hscrollDir:  document.getElementById('hscrollDir').value,
+          zoomDir:     document.getElementById('zoomDir').value,
+          show_label:  document.getElementById('show_label').checked,
+          label_text:  document.getElementById('label_text').value,
+          show_hint:   document.getElementById('show_hint').checked,
+          debugLog:    document.getElementById('debugLog').checked,
+          theme:       document.getElementById('theme').value,
+        }
+      }));
+    }
+
+    document.querySelectorAll('select').forEach(el => el.addEventListener('change', sendSettings));
+    document.getElementById('show_label').addEventListener('change', sendSettings);
+    document.getElementById('show_hint').addEventListener('change',  sendSettings);
+    document.getElementById('label_text').addEventListener('input',  sendSettings);
+    document.getElementById('label_text').addEventListener('blur',   sendSettings);
+    document.getElementById('debugLog').addEventListener('change', sendSettings);
+    document.getElementById('theme').addEventListener('change', sendSettings);
+
+    function applySettings(s) {
+      if (s.defaultMode != null) document.getElementById('defaultMode').value = String(s.defaultMode);
+      if (s.scrollDir)           document.getElementById('scrollDir').value   = s.scrollDir;
+      if (s.hscrollDir)          document.getElementById('hscrollDir').value  = s.hscrollDir;
+      if (s.zoomDir)             document.getElementById('zoomDir').value      = s.zoomDir;
+      if (s.show_label != null)  document.getElementById('show_label').checked = !!s.show_label;
+      if (s.label_text != null)  document.getElementById('label_text').value   = s.label_text;
+      if (s.show_hint  != null)  document.getElementById('show_hint').checked  = !!s.show_hint;
+      if (s.debugLog != null)    document.getElementById('debugLog').checked   = !!s.debugLog;
+      if (s.theme)               document.getElementById('theme').value         = s.theme;
+    }
+
+    window.connectElgatoStreamDeckSocket = function(port, uuid, event, info, actionInfo) {
+      ctx = uuid;
+      ws  = new WebSocket('ws://127.0.0.1:' + port);
+
+      ws.onopen = () => {
+        ws.send(JSON.stringify({ event, uuid }));
+        try {
+          const ai = JSON.parse(actionInfo || '{}');
+          const s  = (ai.payload && ai.payload.settings) || {};
+          if (Object.keys(s).length) applySettings(s);
+        } catch (_) {}
+      };
+
+      ws.onmessage = (ev) => {
+        const msg = JSON.parse(ev.data);
+        if (msg.event === 'didReceiveSettings') {
+          const s = msg.payload.settings || {};
+          applySettings(s);
+        }
+      };
+    };
+  </script>
+</body>
+</html>

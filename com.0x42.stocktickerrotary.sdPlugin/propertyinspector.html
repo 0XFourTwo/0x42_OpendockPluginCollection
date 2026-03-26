@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root { color-scheme: dark; }
+    body { font-family: ui-sans-serif, sans-serif; font-size: 13px; color: #ccc; margin: 16px; }
+    label { display: block; margin-bottom: 4px; }
+    input { background: #333; color: #fff; border: 1px solid #555; padding: 4px 8px; border-radius: 4px; width: 100%; box-sizing: border-box; }
+    input[type=number] { width: 60px; }
+    small { color: #aaa; display: block; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div style="margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #2a2a2a">
+    <label style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#aaa;display:block;margin-bottom:6px">Label</label>
+    <input type="text" id="label_text" placeholder="Company name (auto)" style="margin-bottom:6px"/>
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:11px;color:#aaa;font-weight:normal">
+      <input type="checkbox" id="show_label" checked style="width:auto">
+      Show company name on button
+    </label>
+  </div>
+
+  <label>iTick API Token
+    <input type="text" id="token" placeholder="Paste your iTick API token here">
+  </label>
+  <small style="margin-bottom:12px">Get a free token at <a href="https://itick.org" target="_blank" rel="noopener" style="color:#66AAFF">itick.org</a></small>
+
+  <label style="margin-top:12px">Tickers (comma-separated)
+    <input type="text" id="tickers" placeholder="AAPL, MSFT, HPQ">
+  </label>
+
+  <label style="margin-top:12px">Auto-cycle every (seconds)
+    <input type="number" id="cycleInterval" min="1" value="5">
+  </label>
+
+  <label style="margin-top:12px">Price refresh interval (seconds)
+    <input type="number" id="refreshInterval" min="1" value="8">
+  </label>
+  <small>8s is safest for free API plans. Lower values are available for commercial licenses (minimum 1s).</small>
+
+  <label style="margin-top:12px">Emergency URL (stock broker)
+    <input type="url" id="emergencyUrl" placeholder="https://...">
+  </label>
+  <small>When set, pressing the button or dial opens this URL instead of cycling tickers.</small>
+
+  <div class="section">
+    <label>Theme</label>
+    <select id="theme">
+      <option value="blue">Blue</option>
+      <option value="green">Green</option>
+      <option value="yellow">Yellow</option>
+      <option value="red">Red</option>
+      <option value="purple">Purple</option>
+      <option value="pink">Pink</option>
+      <option value="white">White</option>
+      <option value="grey">Grey</option>
+      <option value="orange">Orange</option>
+    </select>
+  </div>
+
+  <label style="margin-top:16px;display:flex;align-items:center;gap:8px;cursor:pointer">
+    <input type="checkbox" id="debugLog">
+    Enable debug logging (log/debug.log)
+  </label>
+
+  <script>
+    let uuid, websocket;
+
+    function connectElgatoStreamDeckSocket(inPort, inPropertyInspectorUUID, inRegisterEvent) {
+      uuid = inPropertyInspectorUUID;
+
+      websocket = new WebSocket('ws://127.0.0.1:' + inPort);
+
+      websocket.onopen = () => {
+        websocket.send(JSON.stringify({ event: inRegisterEvent, uuid }));
+        websocket.send(JSON.stringify({ event: 'getSettings', context: uuid }));
+      };
+
+      websocket.onmessage = (ev) => {
+        const msg = JSON.parse(ev.data);
+        if (msg.event === 'didReceiveSettings') {
+          const s = msg.payload.settings || {};
+          document.getElementById('token').value         = s.token         || '';
+          document.getElementById('tickers').value       = s.tickers       || '';
+          document.getElementById('cycleInterval').value   = s.cycleInterval   != null ? s.cycleInterval   : 5;
+          document.getElementById('refreshInterval').value = s.refreshInterval != null ? s.refreshInterval : 8;
+          document.getElementById('emergencyUrl').value    = s.emergencyUrl    || '';
+          document.getElementById('label_text').value      = s.label_text      || '';
+          if (s.show_label != null) document.getElementById('show_label').checked = !!s.show_label;
+          if (s.debugLog   != null) document.getElementById('debugLog').checked   = !!s.debugLog;
+          if (s.theme) document.getElementById('theme').value = s.theme;
+        }
+      };
+    }
+
+    function saveSettings() {
+      if (!websocket) return;
+      const cycleInterval   = Math.max(1, parseInt(document.getElementById('cycleInterval').value, 10) || 5);
+      const refreshInterval = Math.max(1, parseInt(document.getElementById('refreshInterval').value, 10) || 8);
+      document.getElementById('cycleInterval').value   = cycleInterval;
+      document.getElementById('refreshInterval').value = refreshInterval;
+      websocket.send(JSON.stringify({
+        event: 'setSettings',
+        context: uuid,
+        payload: {
+          token:         document.getElementById('token').value,
+          tickers:       document.getElementById('tickers').value,
+          cycleInterval,
+          refreshInterval,
+          emergencyUrl:  document.getElementById('emergencyUrl').value,
+          label_text:    document.getElementById('label_text').value,
+          show_label:    document.getElementById('show_label').checked,
+          theme:         document.getElementById('theme').value,
+          debugLog:      document.getElementById('debugLog').checked,
+        }
+      }));
+    }
+
+    document.getElementById('token').addEventListener('input', saveSettings);
+    document.getElementById('tickers').addEventListener('input', saveSettings);
+    document.getElementById('cycleInterval').addEventListener('change', saveSettings);
+    document.getElementById('refreshInterval').addEventListener('change', saveSettings);
+    document.getElementById('emergencyUrl').addEventListener('input',  saveSettings);
+    document.getElementById('label_text').addEventListener('input',   saveSettings);
+    document.getElementById('label_text').addEventListener('blur',    saveSettings);
+    document.getElementById('show_label').addEventListener('change',  saveSettings);
+    document.getElementById('theme').addEventListener('change',       saveSettings);
+    document.getElementById('debugLog').addEventListener('change',    saveSettings);
+  </script>
+</body>
+</html>

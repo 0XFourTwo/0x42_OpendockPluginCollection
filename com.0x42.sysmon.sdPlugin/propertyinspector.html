@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root { color-scheme: dark; }
+    body { font-family: ui-sans-serif, sans-serif; font-size: 13px; color: #ccc; margin: 16px; }
+    label { display: block; margin-bottom: 4px; }
+    input[type=number] { background: #333; color: #fff; border: 1px solid #555; padding: 4px 8px; border-radius: 4px; width: 60px; box-sizing: border-box; }
+    small { color: #aaa; display: block; margin-top: 4px; }
+    .stat-row { display: flex; align-items: flex-start; gap: 10px; margin: 8px 0; padding: 8px; background: #1e1e2e; border-radius: 6px; }
+    .stat-row > input[type=checkbox] { margin-top: 2px; flex-shrink: 0; width: 15px; height: 15px; }
+    .stat-info { flex: 1; }
+    .stat-name { font-weight: bold; color: #eee; }
+    .stat-source { font-size: 11px; color: #999; margin-top: 2px; font-family: monospace; }
+    h3 { font-size: 12px; color: #aaa; margin: 14px 0 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .sub-list { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+    .sub-item { display: flex; align-items: center; gap: 7px; padding: 3px 0; }
+    .sub-item input[type=checkbox] { width: 13px; height: 13px; flex-shrink: 0; }
+    .sub-item label { margin: 0; color: #ccc; cursor: pointer; font-size: 12px; }
+    .sub-item .sub-ip { font-size: 10px; color: #999; margin-left: 2px; font-family: monospace; }
+    .loading { font-size: 11px; color: #aaa; font-style: italic; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div style="margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #2a2a2a">
+    <input type="text" id="label_text" placeholder="Custom label (e.g. My CPU)" style="background:#333;color:#fff;border:1px solid #555;padding:4px 8px;border-radius:4px;width:100%;box-sizing:border-box;font-size:12px;margin-bottom:6px;">
+    <small style="margin-top:2px;margin-bottom:6px">Custom label text — leave blank to use stat type (CPU, RAM, etc.)</small>
+    <div class="sub-item">
+      <input type="checkbox" id="show_label" style="width:13px;height:13px;flex-shrink:0">
+      <label for="show_label" style="margin:0;color:#ccc;cursor:pointer;font-size:12px">Show label on button</label>
+    </div>
+  </div>
+
+  <label>Cycle every (seconds)
+    <input type="number" id="cycleInterval" min="1" value="5">
+  </label>
+  <small>How long each stat is shown before automatically advancing to the next.</small>
+
+  <label style="margin-top:12px">Data refresh every (seconds)
+    <input type="number" id="refreshInterval" min="1" value="2">
+  </label>
+  <small>How often the current stat's data is re-read while it is displayed.</small>
+
+  <h3>Stats to display</h3>
+  <small style="margin-top:0; margin-bottom:8px">Enable only the data sources you are comfortable with.</small>
+
+  <div class="stat-row">
+    <input type="checkbox" id="stat_cpu" checked>
+    <div class="stat-info">
+      <div class="stat-name">CPU usage</div>
+      <div class="stat-source">via Node os.cpus()</div>
+    </div>
+  </div>
+
+  <div class="stat-row">
+    <input type="checkbox" id="stat_ram" checked>
+    <div class="stat-info">
+      <div class="stat-name">RAM usage</div>
+      <div class="stat-source">via Node os.freemem() / os.totalmem()</div>
+    </div>
+  </div>
+
+  <div class="stat-row">
+    <input type="checkbox" id="stat_disk" checked>
+    <div class="stat-info">
+      <div class="stat-name">Disk usage</div>
+      <div class="stat-source">Windows: per drive letter &nbsp;|&nbsp; Linux: per mount point</div>
+      <div id="diskList" class="sub-list">
+        <div class="loading">Loading drives…</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stat-row">
+    <input type="checkbox" id="stat_net" checked>
+    <div class="stat-info">
+      <div class="stat-name">Network throughput + IP</div>
+      <div class="stat-source">per interface — select which to monitor</div>
+      <div id="netList" class="sub-list">
+        <div class="loading">Loading interfaces…</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stat-row">
+    <input type="checkbox" id="stat_gpu" checked>
+    <div class="stat-info">
+      <div class="stat-name">GPU usage</div>
+      <div class="stat-source">AMD/Intel via amdgpu/i915/xe driver — or nvidia-smi for NVIDIA</div>
+    </div>
+  </div>
+
+  <div class="section" style="margin-top:14px;padding-top:10px;border-top:1px solid #2a2a2a">
+    <label>Theme</label>
+    <select id="theme" style="background:#333;color:#fff;border:1px solid #555;padding:4px 8px;border-radius:4px;width:100%;box-sizing:border-box;font-size:12px;">
+      <option value="blue">Blue</option>
+      <option value="green">Green</option>
+      <option value="yellow">Yellow</option>
+      <option value="red">Red</option>
+      <option value="purple">Purple</option>
+      <option value="pink">Pink</option>
+      <option value="white">White</option>
+      <option value="grey">Grey</option>
+      <option value="orange">Orange</option>
+    </select>
+  </div>
+
+  <div class="stat-row" style="margin-top:12px">
+    <input type="checkbox" id="debugLog" style="flex-shrink:0;width:15px;height:15px;margin-top:2px">
+    <div class="stat-info">
+      <div class="stat-name">Enable debug logging</div>
+      <div class="stat-source">writes to log/debug.log in the plugin folder</div>
+    </div>
+  </div>
+
+  <script>
+    let uuid, websocket;
+    let selectedDrives = [];
+    let selectedIfaces = [];
+
+    // Build checkbox list inside a container div
+    // items = [{ id, label, sublabel }], selected = string[]
+    function buildCheckboxList(containerId, items, selected, onChange) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      if (!items.length) {
+        container.innerHTML = '<div class="loading">None detected</div>';
+        return;
+      }
+      items.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'sub-item';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.id = containerId + '_' + item.id;
+        cb.checked = selected.includes(item.id);
+        cb.addEventListener('change', onChange);
+        const lbl = document.createElement('label');
+        lbl.htmlFor = cb.id;
+        lbl.textContent = item.label;
+        row.appendChild(cb);
+        row.appendChild(lbl);
+        if (item.sublabel) {
+          const sp = document.createElement('span');
+          sp.className = 'sub-ip';
+          sp.textContent = item.sublabel;
+          row.appendChild(sp);
+        }
+        container.appendChild(row);
+      });
+    }
+
+    function getChecked(containerId) {
+      const container = document.getElementById(containerId);
+      return Array.from(container.querySelectorAll('input[type=checkbox]'))
+        .filter(cb => cb.checked)
+        .map(cb => cb.id.replace(containerId + '_', ''));
+    }
+
+    function connectElgatoStreamDeckSocket(inPort, inPropertyInspectorUUID, inRegisterEvent) {
+      uuid = inPropertyInspectorUUID;
+
+      websocket = new WebSocket('ws://127.0.0.1:' + inPort);
+
+      websocket.onopen = () => {
+        websocket.send(JSON.stringify({ event: inRegisterEvent, uuid }));
+        websocket.send(JSON.stringify({ event: 'getSettings', context: uuid }));
+        // Request available drives and interfaces from plugin
+        websocket.send(JSON.stringify({ event: 'sendToPlugin', context: uuid, action: 'com.0x42.sysmon.stats', payload: { action: 'getDiskDrives' } }));
+        websocket.send(JSON.stringify({ event: 'sendToPlugin', context: uuid, action: 'com.0x42.sysmon.stats', payload: { action: 'getNetInterfaces' } }));
+      };
+
+      websocket.onmessage = (ev) => {
+        const msg = JSON.parse(ev.data);
+
+        if (msg.event === 'didReceiveSettings') {
+          const s = msg.payload.settings || {};
+          document.getElementById('cycleInterval').value   = s.cycleInterval   != null ? s.cycleInterval   : 5;
+          document.getElementById('refreshInterval').value = s.refreshInterval != null ? s.refreshInterval : 2;
+          const stats = s.stats ? s.stats.split(',') : ['cpu', 'ram', 'disk', 'net', 'gpu'];
+          ['cpu', 'ram', 'disk', 'net', 'gpu'].forEach(id => {
+            document.getElementById('stat_' + id).checked = stats.includes(id);
+          });
+          selectedDrives = (s.diskDrives || '').split(',').map(v => v.trim()).filter(Boolean);
+          selectedIfaces = (s.netInterfaces || '').split(',').map(v => v.trim()).filter(Boolean);
+          document.getElementById('show_label').checked = !!s.show_label;
+          document.getElementById('label_text').value   = s.label_text || '';
+          if (s.theme) document.getElementById('theme').value = s.theme;
+          if (s.debugLog != null) document.getElementById('debugLog').checked = !!s.debugLog;
+          // Re-render lists if already populated
+          const diskContainer = document.getElementById('diskList');
+          const netContainer  = document.getElementById('netList');
+          if (diskContainer.querySelector('.sub-item')) refreshDiskChecks();
+          if (netContainer.querySelector('.sub-item'))  refreshNetChecks();
+        }
+
+        if (msg.event === 'sendToPropertyInspector') {
+          const pl = msg.payload || {};
+          if (pl.action === 'diskDrives') {
+            const items = pl.list.map(d => ({ id: d, label: d + ':', sublabel: '' }));
+            buildCheckboxList('diskList', items, selectedDrives, saveSettings);
+          }
+          if (pl.action === 'netInterfaces') {
+            const items = pl.list.map(i => ({ id: i.name, label: i.name, sublabel: i.ip }));
+            buildCheckboxList('netList', items, selectedIfaces, saveSettings);
+          }
+        }
+      };
+    }
+
+    function refreshDiskChecks() {
+      document.getElementById('diskList').querySelectorAll('input[type=checkbox]').forEach(cb => {
+        const id = cb.id.replace('diskList_', '');
+        cb.checked = selectedDrives.includes(id);
+      });
+    }
+
+    function refreshNetChecks() {
+      document.getElementById('netList').querySelectorAll('input[type=checkbox]').forEach(cb => {
+        const id = cb.id.replace('netList_', '');
+        cb.checked = selectedIfaces.includes(id);
+      });
+    }
+
+    function saveSettings() {
+      if (!websocket) return;
+      const cycleInterval   = Math.max(1, parseInt(document.getElementById('cycleInterval').value,   10) || 5);
+      const refreshInterval = Math.max(1, parseInt(document.getElementById('refreshInterval').value, 10) || 2);
+      document.getElementById('cycleInterval').value   = cycleInterval;
+      document.getElementById('refreshInterval').value = refreshInterval;
+      const stats         = ['cpu', 'ram', 'disk', 'net', 'gpu']
+        .filter(id => document.getElementById('stat_' + id).checked)
+        .join(',') || 'cpu';
+      const diskDrives    = getChecked('diskList').join(',');
+      const netInterfaces = getChecked('netList').join(',');
+      const show_label = document.getElementById('show_label').checked;
+      const label_text = document.getElementById('label_text').value.trim();
+      const theme      = document.getElementById('theme').value;
+      const debugLog   = document.getElementById('debugLog').checked;
+      websocket.send(JSON.stringify({
+        event: 'setSettings',
+        context: uuid,
+        payload: { cycleInterval, refreshInterval, stats, diskDrives, netInterfaces, show_label, label_text, theme, debugLog }
+      }));
+    }
+
+    document.getElementById('cycleInterval').addEventListener('change', saveSettings);
+    document.getElementById('refreshInterval').addEventListener('change', saveSettings);
+    ['cpu', 'ram', 'disk', 'net', 'gpu'].forEach(id => {
+      document.getElementById('stat_' + id).addEventListener('change', saveSettings);
+    });
+    document.getElementById('show_label').addEventListener('change', saveSettings);
+    document.getElementById('label_text').addEventListener('input',  saveSettings);
+    document.getElementById('theme').addEventListener('change',      saveSettings);
+    document.getElementById('debugLog').addEventListener('change',   saveSettings);
+  </script>
+</body>
+</html>

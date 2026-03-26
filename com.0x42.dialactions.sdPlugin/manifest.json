@@ -1,0 +1,54 @@
+{
+  "SDKVersion": 2,
+  "Author": "0xFourTwo",
+  "Description": "Rotary dial actions: scroll and zoom the active window.",
+  "Name": "Dial Actions",
+  "UUID": "com.0x42.dialactions",
+  "Version": "1.0.0",
+  "Category": "0xFourTwo's collection",
+  "Icon": "images/icon",
+  "CategoryIcon": "images/icon",
+  "CodePathWin": "plugin.js",
+  "CodePathMac": "plugin.js",
+  "CodePathLin": "plugin.js",
+  "Actions": [
+    {
+      "Name": "Dial Actions",
+      "UUID": "com.0x42.dialactions.action",
+      "Icon": "images/icon",
+      "Tooltip": "Rotate to scroll or zoom the active window. Press to cycle modes.",
+      "PropertyInspectorPath": "propertyinspector.html",
+      "Controllers": [
+        "Keypad",
+        "Knob",
+        "Encoder"
+      ],
+      "States": [
+        {
+          "Image": "images/icon",
+          "Name": "Default"
+        }
+      ]
+    }
+  ],
+  "OS": [
+    {
+      "Platform": "linux",
+      "MinimumVersion": ""
+    },
+    {
+      "Platform": "mac",
+      "MinimumVersion": ""
+    },
+    {
+      "Platform": "windows",
+      "MinimumVersion": ""
+    }
+  ],
+  "Software": {
+    "MinimumVersion": "5.0"
+  },
+  "Nodejs": {
+    "Version": "20"
+  }
+}

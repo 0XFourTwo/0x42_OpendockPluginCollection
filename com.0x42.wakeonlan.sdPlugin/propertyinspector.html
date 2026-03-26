@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>Wake on LAN Settings</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; background: #1e1e1e; color: #ccc; padding: 14px; font-size: 12px; }
+    .section { margin-bottom: 14px; }
+    .section-title { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #aaa; margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px solid #2a2a2a; }
+    .row { display: flex; flex-direction: column; margin-bottom: 5px; }
+    label { font-size: 11px; color: #aaa; margin-bottom: 2px; }
+    input[type="text"], input[type="number"] {
+      width: 100%; background: #2e2e2e; color: #eee; border: 1px solid #444;
+      border-radius: 4px; padding: 4px 7px; font-size: 11px; font-family: inherit;
+    }
+    input:focus { outline: none; border-color: #44BBFF; }
+    input[type="color"] { width: 48px; height: 28px; background: #2e2e2e; border: 1px solid #444; border-radius: 4px; padding: 2px; cursor: pointer; }
+    select { width: 100%; background: #2e2e2e; color: #eee; border: 1px solid #444; border-radius: 4px; padding: 7px 10px; font-size: 12px; cursor: pointer; appearance: none; }
+    select:focus { outline: none; border-color: #4499FF; }
+    .check-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .check-row input[type="checkbox"] { width: auto; margin: 0; }
+    .check-row label { margin: 0; font-size: 11px; color: #aaa; }
+    .color-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .color-row label { margin: 0; font-size: 11px; color: #aaa; }
+    .inline-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .inline-row label { margin: 0; white-space: nowrap; flex-shrink: 0; }
+    .inline-row input { flex: 1; }
+
+    /* Host block */
+    .host-block { border: 1px solid #2a2a2a; border-radius: 4px; margin-bottom: 8px; overflow: hidden; }
+    .host-header {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 8px; background: #242424; cursor: pointer; user-select: none;
+    }
+    .host-header:hover { background: #2a2a2a; }
+    .host-header input[type="checkbox"] { width: auto; margin: 0; flex-shrink: 0; }
+    .host-header .host-name-preview { flex: 1; font-size: 11px; color: #aaa; }
+    .host-header .toggle-icon { font-size: 9px; color: #aaa; flex-shrink: 0; }
+    .host-body { padding: 8px; display: none; }
+    .host-body.open { display: block; }
+    .hint { font-size: 10px; color: #aaa; margin-top: 2px; }
+  </style>
+</head>
+<body>
+
+  <div class="section">
+    <div class="section-title">Button</div>
+    <div class="inline-row">
+      <label>Label</label>
+      <input type="text" id="label" placeholder="Wake" maxlength="8"/>
+    </div>
+    <div class="section">
+      <label>Theme</label>
+      <select id="theme">
+        <option value="blue">Blue</option>
+        <option value="green">Green</option>
+        <option value="yellow">Yellow</option>
+        <option value="red">Red</option>
+        <option value="purple">Purple</option>
+        <option value="pink">Pink</option>
+        <option value="white">White</option>
+        <option value="grey">Grey</option>
+        <option value="orange">Orange</option>
+      </select>
+    </div>
+    <div class="check-row">
+      <input type="checkbox" id="show_label" checked/>
+      <label for="show_label">Show label on button</label>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Hosts (tap header to expand)</div>
+    <div id="hosts-container"></div>
+  </div>
+
+  <div class="section">
+    <p class="hint">On Windows with multiple NICs, use your subnet broadcast address (e.g. 192.168.0.255) instead of 255.255.255.255 — otherwise the packet may go out the wrong interface.</p>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Debug</div>
+    <div class="check-row">
+      <input type="checkbox" id="debugLog"/>
+      <label for="debugLog">Enable debug logging (log/debug.log)</label>
+    </div>
+  </div>
+
+  <script>
+    let ws, uuid;
+    const NUM_HOSTS = 10;
+
+    // Build host blocks dynamically
+    const container = document.getElementById('hosts-container');
+    for (let i = 1; i <= NUM_HOSTS; i++) {
+      container.innerHTML += `
+        <div class="host-block" id="host-block-${i}">
+          <div class="host-header" onclick="toggleHost(${i})">
+            <input type="checkbox" id="host${i}_enabled" onchange="saveSettings()" onclick="e => e.stopPropagation()"/>
+            <span class="host-name-preview" id="host${i}_preview">Host ${i}</span>
+            <span class="toggle-icon" id="host${i}_icon">&#9660;</span>
+          </div>
+          <div class="host-body" id="host-body-${i}">
+            <div class="row">
+              <label>Name</label>
+              <input type="text" id="host${i}_name" placeholder="e.g. Gaming PC" maxlength="20"/>
+            </div>
+            <div class="row">
+              <label>MAC address</label>
+              <input type="text" id="host${i}_mac" placeholder="AA:BB:CC:DD:EE:FF"/>
+              <p class="hint">Colons, dashes, or no separator</p>
+            </div>
+            <div class="row">
+              <label>Broadcast IP</label>
+              <input type="text" id="host${i}_broadcast" placeholder="255.255.255.255"/>
+            </div>
+            <div class="row">
+              <label>Port</label>
+              <input type="number" id="host${i}_port" placeholder="9" min="1" max="65535" value="9"/>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // Wire text/number inputs for all hosts
+    for (let i = 1; i <= NUM_HOSTS; i++) {
+      ['name', 'mac', 'broadcast', 'port'].forEach(field => {
+        const el = document.getElementById(`host${i}_${field}`);
+        el.addEventListener('input',  () => { updatePreview(i); saveSettings(); });
+        el.addEventListener('blur',   saveSettings);
+      });
+      document.getElementById(`host${i}_enabled`).addEventListener('change', () => {
+        updatePreview(i); saveSettings();
+      });
+    }
+
+    function toggleHost(i) {
+      const body = document.getElementById(`host-body-${i}`);
+      const icon = document.getElementById(`host${i}_icon`);
+      const open = body.classList.toggle('open');
+      icon.innerHTML = open ? '&#9650;' : '&#9660;';
+    }
+
+    function updatePreview(i) {
+      const name    = document.getElementById(`host${i}_name`).value.trim();
+      const enabled = document.getElementById(`host${i}_enabled`).checked;
+      const preview = document.getElementById(`host${i}_preview`);
+      preview.textContent = (name || `Host ${i}`) + (enabled ? '' : ' (disabled)');
+      preview.style.color = enabled ? '#aaa' : '#556';
+    }
+
+    function connectElgatoStreamDeckSocket(port, inUUID, registerEvent, info, actionInfo) {
+      uuid = inUUID;
+      const ai = JSON.parse(actionInfo);
+      ws = new WebSocket('ws://127.0.0.1:' + port);
+      ws.onopen = () => {
+        ws.send(JSON.stringify({ event: registerEvent, uuid }));
+        applySettings((ai.payload && ai.payload.settings) || {});
+      };
+      ws.onmessage = (ev) => {
+        const msg = JSON.parse(ev.data);
+        if (msg.event === 'didReceiveSettings') applySettings(msg.payload.settings || {});
+      };
+    }
+
+    function applySettings(s) {
+      document.getElementById('label').value      = s.label  || '';
+      document.getElementById('debugLog').checked = !!s.debugLog;
+      if (s.theme) document.getElementById('theme').value = s.theme;
+      if (s.show_label != null) document.getElementById('show_label').checked = !!s.show_label;
+
+      for (let i = 1; i <= NUM_HOSTS; i++) {
+        document.getElementById(`host${i}_enabled`).checked     = !!s[`host${i}_enabled`];
+        document.getElementById(`host${i}_name`).value          = s[`host${i}_name`]      || '';
+        document.getElementById(`host${i}_mac`).value           = s[`host${i}_mac`]       || '';
+        document.getElementById(`host${i}_broadcast`).value     = s[`host${i}_broadcast`] || '255.255.255.255';
+        document.getElementById(`host${i}_port`).value          = s[`host${i}_port`]      || 9;
+        updatePreview(i);
+      }
+    }
+
+    function saveSettings() {
+      if (!ws) return;
+      const payload = {
+        label:      document.getElementById('label').value.trim(),
+        theme:      document.getElementById('theme').value,
+        debugLog:   document.getElementById('debugLog').checked,
+        show_label: document.getElementById('show_label').checked,
+      };
+      for (let i = 1; i <= NUM_HOSTS; i++) {
+        payload[`host${i}_enabled`]   = document.getElementById(`host${i}_enabled`).checked;
+        payload[`host${i}_name`]      = document.getElementById(`host${i}_name`).value.trim();
+        payload[`host${i}_mac`]       = document.getElementById(`host${i}_mac`).value.trim();
+        payload[`host${i}_broadcast`] = document.getElementById(`host${i}_broadcast`).value.trim() || '255.255.255.255';
+        payload[`host${i}_port`]      = parseInt(document.getElementById(`host${i}_port`).value, 10) || 9;
+      }
+      ws.send(JSON.stringify({ event: 'setSettings', context: uuid, payload }));
+    }
+
+    document.getElementById('label').addEventListener('input',      saveSettings);
+    document.getElementById('label').addEventListener('blur',       saveSettings);
+    document.getElementById('theme').addEventListener('change',     saveSettings);
+    document.getElementById('debugLog').addEventListener('change',  saveSettings);
+    document.getElementById('show_label').addEventListener('change', saveSettings);
+  </script>
+</body>
+</html>

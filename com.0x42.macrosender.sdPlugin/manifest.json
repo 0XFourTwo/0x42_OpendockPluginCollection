@@ -1,0 +1,39 @@
+{
+  "SDKVersion": 2,
+  "Author": "0xFourTwo",
+  "Description": "Send keyboard macros and key combinations to the active window.",
+  "Name": "Macro Sender",
+  "UUID": "com.0x42.macrosender",
+  "Version": "1.0.0",
+  "Category": "0xFourTwo's collection",
+  "Icon": "images/icon",
+  "CategoryIcon": "images/icon",
+  "CodePathWin": "plugin.js",
+  "CodePathMac": "plugin.js",
+  "CodePathLin": "plugin.js",
+  "Actions": [
+    {
+      "Name": "Macro Sender",
+      "UUID": "com.0x42.macrosender.action",
+      "Icon": "images/icon",
+      "Tooltip": "Press to send a keyboard macro to the active window.",
+      "PropertyInspectorPath": "propertyinspector.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "images/icon",
+          "Name": "Default"
+        }
+      ]
+    }
+  ],
+  "OS": [
+    { "Platform": "linux",   "MinimumVersion": "" },
+    { "Platform": "mac",     "MinimumVersion": "" },
+    { "Platform": "windows", "MinimumVersion": "" }
+  ],
+  "Software": { "MinimumVersion": "5.0" },
+  "Nodejs":   { "Version": "20" }
+}

@@ -1,0 +1,32 @@
+{
+  "SDKVersion": 2,
+  "Author": "0xFourTwo",
+  "Description": "Send Wake-on-LAN magic packets to up to 10 configured hosts.",
+  "Name": "Wake on LAN",
+  "UUID": "com.0x42.wakeonlan",
+  "Version": "1.0.0",
+  "Category": "0xFourTwo's collection",
+  "Icon": "images/icon",
+  "CategoryIcon": "images/icon",
+  "CodePathWin": "plugin.js",
+  "CodePathMac": "plugin.js",
+  "CodePathLin": "plugin.js",
+  "Actions": [
+    {
+      "Name": "Wake on LAN",
+      "UUID": "com.0x42.wakeonlan.action",
+      "Icon": "images/icon",
+      "Tooltip": "Press to send Wake-on-LAN magic packets to all configured hosts.",
+      "PropertyInspectorPath": "propertyinspector.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "images/icon", "Name": "Default" }]
+    }
+  ],
+  "OS": [
+    { "Platform": "windows", "MinimumVersion": "10" },
+    { "Platform": "mac",     "MinimumVersion": "10.11" },
+    { "Platform": "linux",   "MinimumVersion": "" }
+  ],
+  "Software": { "MinimumVersion": "5.0" },
+  "Nodejs":   { "Version": "20" }
+}

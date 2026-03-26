@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>Scene Button Settings</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: #1e1e1e;
+      color: #ccc;
+      padding: 14px;
+      font-size: 12px;
+    }
+    .section { margin-bottom: 14px; }
+    .section-title {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #aaa;
+      margin-bottom: 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #2a2a2a;
+    }
+    .row { display: flex; flex-direction: column; margin-bottom: 8px; }
+    label { font-size: 11px; color: #aaa; margin-bottom: 3px; }
+    input[type="text"] {
+      width: 100%;
+      background: #2e2e2e;
+      color: #eee;
+      border: 1px solid #444;
+      border-radius: 4px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+    input[type="text"]:focus { outline: none; border-color: #66AAFF; }
+    select {
+      width: 100%;
+      background: #2e2e2e;
+      color: #eee;
+      border: 1px solid #444;
+      border-radius: 4px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+    select:focus { outline: none; border-color: #66AAFF; }
+    .radio-row {
+      display: flex;
+      gap: 16px;
+      margin-top: 4px;
+    }
+    .radio-row label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      margin: 0;
+      color: #ccc;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="section">
+    <div class="section-title">Label</div>
+    <div class="row">
+      <label>Label text</label>
+      <input type="text" id="label_text" placeholder="SCENE"/>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px">
+      <input type="checkbox" id="showLabel" checked style="width:auto;margin:0"/>
+      <label style="margin:0;cursor:pointer" for="showLabel">Show label on button</label>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Direction</div>
+    <p style="color:#aaa;font-size:11px;margin-bottom:8px">Scenes are auto-discovered from the connected device. Choose which direction to step when the button is pressed.</p>
+    <div class="radio-row">
+      <label>
+        <input type="radio" name="direction" id="dir-prev" value="prev"/>
+        ◀ Previous scene
+      </label>
+      <label>
+        <input type="radio" name="direction" id="dir-next" value="next" checked/>
+        ▶ Next scene
+      </label>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Theme</div>
+    <label>Theme</label>
+    <select id="theme">
+      <option value="blue">Blue</option>
+      <option value="green">Green</option>
+      <option value="yellow">Yellow</option>
+      <option value="red">Red</option>
+      <option value="purple">Purple</option>
+      <option value="pink">Pink</option>
+      <option value="white">White</option>
+      <option value="grey">Grey</option>
+      <option value="orange">Orange</option>
+    </select>
+  </div>
+
+  <script>
+    let ws, uuid, actionStr;
+
+    window.connectElgatoStreamDeckSocket = function(port, inUUID, registerEvent, info, actionInfo) {
+      uuid      = inUUID;
+      const ai  = JSON.parse(actionInfo || '{}');
+      actionStr = ai.action || '';
+      ws = new WebSocket('ws://127.0.0.1:' + port);
+      ws.onopen = () => {
+        ws.send(JSON.stringify({ event: registerEvent, uuid }));
+        applySettings((ai.payload && ai.payload.settings) || {});
+      };
+      ws.onmessage = (ev) => {
+        const msg = JSON.parse(ev.data);
+        if (msg.event === 'didReceiveSettings') applySettings(msg.payload.settings || {});
+      };
+    };
+
+    function applySettings(s) {
+      if (s.label_text != null) document.getElementById('label_text').value   = s.label_text;
+      if (s.showLabel  != null) document.getElementById('showLabel').checked  = !!s.showLabel;
+      const dir = s.direction || 'next';
+      document.getElementById('dir-prev').checked = dir === 'prev';
+      document.getElementById('dir-next').checked = dir === 'next';
+      if (s.theme != null) document.getElementById('theme').value = s.theme;
+    }
+
+    function saveSettings() {
+      if (!ws || ws.readyState !== 1) return;
+      const direction = document.querySelector('input[name="direction"]:checked').value;
+      ws.send(JSON.stringify({
+        event: 'setSettings',
+        context: uuid,
+        payload: {
+          label_text: document.getElementById('label_text').value,
+          showLabel:  document.getElementById('showLabel').checked,
+          direction,
+          theme:      document.getElementById('theme').value,
+        }
+      }));
+    }
+
+    document.getElementById('label_text').addEventListener('input',  saveSettings);
+    document.getElementById('label_text').addEventListener('blur',   saveSettings);
+    document.getElementById('showLabel').addEventListener('change',  saveSettings);
+    document.querySelectorAll('input[name="direction"]').forEach(r => r.addEventListener('change', saveSettings));
+    document.getElementById('theme').addEventListener('change', saveSettings);
+  </script>
+</body>
+</html>

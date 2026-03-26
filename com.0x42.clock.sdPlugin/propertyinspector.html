@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>DateTime Settings</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: #1e1e1e;
+      color: #ccc;
+      padding: 14px;
+      font-size: 12px;
+    }
+    .section { margin-bottom: 14px; }
+    .section-title {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #aaa;
+      margin-bottom: 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #2a2a2a;
+    }
+    .row { display: flex; flex-direction: column; margin-bottom: 6px; }
+    label { font-size: 11px; color: #aaa; margin-bottom: 3px; }
+    input[type="text"], input[type="number"], input[type="url"], select {
+      width: 100%;
+      background: #2e2e2e;
+      color: #eee;
+      border: 1px solid #444;
+      border-radius: 4px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+    input[type="color"] {
+      width: 48px;
+      height: 28px;
+      background: #2e2e2e;
+      border: 1px solid #444;
+      border-radius: 4px;
+      padding: 2px;
+      cursor: pointer;
+    }
+    input:focus, select:focus { outline: none; border-color: #66AAFF; }
+    .check-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .check-row input[type="checkbox"] { width: auto; margin: 0; }
+    .check-row label { margin: 0; font-size: 11px; color: #aaa; }
+    .inline-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .inline-row label { margin: 0; white-space: nowrap; flex-shrink: 0; }
+    .inline-row input[type="number"] { width: 60px; flex-shrink: 0; }
+    .inline-row select { flex: 1; }
+    .color-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .color-row label { margin: 0; font-size: 11px; color: #aaa; }
+    .slot-block {
+      border-left: 2px solid #333;
+      padding-left: 10px;
+      margin-bottom: 10px;
+    }
+    .slot-title {
+      font-size: 10px;
+      color: #999;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Label (single timezone mode only) -->
+  <div class="section single-only">
+    <div class="section-title">Label</div>
+    <div class="row">
+      <label>Label text</label>
+      <input type="text" id="label_text" placeholder="e.g. Work Clock"/>
+    </div>
+    <div class="check-row">
+      <input type="checkbox" id="show_label"/>
+      <label for="show_label">Show label on button</label>
+    </div>
+  </div>
+
+  <!-- Always visible: display mode -->
+  <div class="section">
+    <div class="section-title">Display Mode</div>
+    <div class="inline-row">
+      <label>Timezones on button</label>
+      <select id="num_timezones">
+        <option value="1">1 (single)</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Single-timezone sections (hidden in multi mode) -->
+  <div class="section single-only">
+    <div class="section-title">Time</div>
+    <div class="check-row">
+      <input type="checkbox" id="show_time" checked/>
+      <label for="show_time">Show time</label>
+    </div>
+    <div class="check-row">
+      <input type="checkbox" id="show_hours" checked/>
+      <label for="show_hours">Show hours</label>
+    </div>
+    <div class="check-row">
+      <input type="checkbox" id="show_minutes" checked/>
+      <label for="show_minutes">Show minutes</label>
+    </div>
+    <div class="check-row">
+      <input type="checkbox" id="show_seconds"/>
+      <label for="show_seconds">Show seconds</label>
+    </div>
+    <div class="check-row">
+      <input type="checkbox" id="format_24h" checked/>
+      <label for="format_24h">24-hour format (uncheck for 12h + AM/PM)</label>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Date</div>
+    <div class="check-row">
+      <input type="checkbox" id="show_date" checked/>
+      <label for="show_date">Show date</label>
+    </div>
+    <div class="check-row">
+      <input type="checkbox" id="show_day_of_week" checked/>
+      <label for="show_day_of_week">Show day of week</label>
+    </div>
+    <div class="check-row">
+      <input type="checkbox" id="show_day" checked/>
+      <label for="show_day">Show day number</label>
+    </div>
+    <div class="check-row">
+      <input type="checkbox" id="show_month" checked/>
+      <label for="show_month">Show month</label>
+    </div>
+    <div class="check-row">
+      <input type="checkbox" id="show_year"/>
+      <label for="show_year">Show year</label>
+    </div>
+    <div class="inline-row" style="margin-top:6px">
+      <label>Date order</label>
+      <select id="date_format">
+        <option value="DMY">Day / Month / Year</option>
+        <option value="MDY">Month / Day / Year</option>
+        <option value="YMD">Year / Month / Day</option>
+      </select>
+    </div>
+    <div class="inline-row">
+      <label>Month format</label>
+      <select id="month_format">
+        <option value="short">Short (Jan)</option>
+        <option value="long">Long (January)</option>
+        <option value="number">Number (01)</option>
+      </select>
+    </div>
+    <div class="inline-row">
+      <label>Day of week</label>
+      <select id="dow_format">
+        <option value="short">Short (Mon)</option>
+        <option value="long">Full (Monday)</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Multi-timezone slots (hidden in single mode) -->
+  <div class="section multi-only" style="display:none">
+    <div class="section-title">Timezone Slots</div>
+    <div class="slot-block" id="slot_1">
+      <div class="slot-title">Slot 1</div>
+      <div class="row">
+        <label>Timezone</label>
+        <select id="tz1_timezone"></select>
+      </div>
+      <div class="row">
+        <label>Label <span style="color:#aaa">(max 5 chars, shown beside time)</span></label>
+        <input type="text" id="tz1_label" placeholder="e.g. NYC" maxlength="5"/>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="tz1_show_label"/>
+        <label for="tz1_show_label">Show label</label>
+      </div>
+    </div>
+    <div class="slot-block" id="slot_2" style="display:none">
+      <div class="slot-title">Slot 2</div>
+      <div class="row">
+        <label>Timezone</label>
+        <select id="tz2_timezone"></select>
+      </div>
+      <div class="row">
+        <label>Label</label>
+        <input type="text" id="tz2_label" placeholder="e.g. LON" maxlength="5"/>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="tz2_show_label"/>
+        <label for="tz2_show_label">Show label</label>
+      </div>
+    </div>
+    <div class="slot-block" id="slot_3" style="display:none">
+      <div class="slot-title">Slot 3</div>
+      <div class="row">
+        <label>Timezone</label>
+        <select id="tz3_timezone"></select>
+      </div>
+      <div class="row">
+        <label>Label</label>
+        <input type="text" id="tz3_label" placeholder="e.g. TYO" maxlength="5"/>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="tz3_show_label"/>
+        <label for="tz3_show_label">Show label</label>
+      </div>
+    </div>
+    <div class="slot-block" id="slot_4" style="display:none">
+      <div class="slot-title">Slot 4</div>
+      <div class="row">
+        <label>Timezone</label>
+        <select id="tz4_timezone"></select>
+      </div>
+      <div class="row">
+        <label>Label</label>
+        <input type="text" id="tz4_label" placeholder="e.g. SYD" maxlength="5"/>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="tz4_show_label"/>
+        <label for="tz4_show_label">Show label</label>
+      </div>
+    </div>
+    <div class="slot-block" id="slot_5" style="display:none">
+      <div class="slot-title">Slot 5</div>
+      <div class="row">
+        <label>Timezone</label>
+        <select id="tz5_timezone"></select>
+      </div>
+      <div class="row">
+        <label>Label</label>
+        <input type="text" id="tz5_label" placeholder="e.g. DXB" maxlength="5"/>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="tz5_show_label"/>
+        <label for="tz5_show_label">Show label</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Appearance (always visible) -->
+  <div class="section">
+    <div class="section-title">Appearance</div>
+    <div class="section">
+      <label>Theme</label>
+      <select id="theme">
+        <option value="blue">Blue</option>
+        <option value="green">Green</option>
+        <option value="yellow">Yellow</option>
+        <option value="red">Red</option>
+        <option value="purple">Purple</option>
+        <option value="pink">Pink</option>
+        <option value="white">White</option>
+        <option value="grey">Grey</option>
+        <option value="orange">Orange</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Advanced (always visible) -->
+  <div class="section">
+    <div class="section-title">Advanced</div>
+    <div class="inline-row">
+      <label>Refresh every (s)</label>
+      <input type="number" id="refresh_interval" min="1" max="60" value="1"/>
+    </div>
+    <!-- Timezone only in single mode -->
+    <div class="row single-only" style="margin-top:4px">
+      <label>Timezone</label>
+      <select id="timezone"></select>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Debug</div>
+    <div class="check-row">
+      <input type="checkbox" id="debugLog"/>
+      <label for="debugLog">Enable debug logging (log/debug.log)</label>
+    </div>
+  </div>
+
+  <script>
+    let ws, uuid, actionStr;
+
+    // Timezone options HTML — built once, applied to all 6 selects
+    const TZ_OPTS_HTML = `
+      <option value="">System (local time)</option>
+      <optgroup label="UTC">
+        <option value="UTC">UTC</option>
+      </optgroup>
+      <optgroup label="Africa">
+        <option value="Africa/Abidjan">Abidjan (GMT+0)</option>
+        <option value="Africa/Accra">Accra (GMT+0)</option>
+        <option value="Africa/Algiers">Algiers (CET)</option>
+        <option value="Africa/Cairo">Cairo (EET)</option>
+        <option value="Africa/Casablanca">Casablanca (WET)</option>
+        <option value="Africa/Johannesburg">Johannesburg (SAST)</option>
+        <option value="Africa/Khartoum">Khartoum (CAT)</option>
+        <option value="Africa/Lagos">Lagos (WAT)</option>
+        <option value="Africa/Nairobi">Nairobi (EAT)</option>
+        <option value="Africa/Tunis">Tunis (CET)</option>
+      </optgroup>
+      <optgroup label="Americas">
+        <option value="America/Adak">Adak (HAST)</option>
+        <option value="America/Anchorage">Anchorage (AKST)</option>
+        <option value="America/Argentina/Buenos_Aires">Buenos Aires (ART)</option>
+        <option value="America/Bogota">Bogota (COT)</option>
+        <option value="America/Caracas">Caracas (VET)</option>
+        <option value="America/Chicago">Chicago (CST)</option>
+        <option value="America/Denver">Denver (MST)</option>
+        <option value="America/Edmonton">Edmonton (MST)</option>
+        <option value="America/Godthab">Godthab / Nuuk (WGT)</option>
+        <option value="America/Guatemala">Guatemala (CST)</option>
+        <option value="America/Halifax">Halifax (AST)</option>
+        <option value="America/Havana">Havana (CST)</option>
+        <option value="America/Lima">Lima (PET)</option>
+        <option value="America/Los_Angeles">Los Angeles (PST)</option>
+        <option value="America/Manaus">Manaus (AMT)</option>
+        <option value="America/Mexico_City">Mexico City (CST)</option>
+        <option value="America/Miami">Miami (EST)</option>
+        <option value="America/Montevideo">Montevideo (UYT)</option>
+        <option value="America/New_York">New York (EST)</option>
+        <option value="America/Noronha">Noronha (FNT)</option>
+        <option value="America/Phoenix">Phoenix (MST)</option>
+        <option value="America/Puerto_Rico">Puerto Rico (AST)</option>
+        <option value="America/Regina">Regina (CST)</option>
+        <option value="America/Santiago">Santiago (CLT)</option>
+        <option value="America/Sao_Paulo">Sao Paulo (BRT)</option>
+        <option value="America/St_Johns">St. John's (NST)</option>
+        <option value="America/Toronto">Toronto (EST)</option>
+        <option value="America/Vancouver">Vancouver (PST)</option>
+        <option value="America/Winnipeg">Winnipeg (CST)</option>
+      </optgroup>
+      <optgroup label="Asia / Middle East">
+        <option value="Asia/Almaty">Almaty (ALMT)</option>
+        <option value="Asia/Amman">Amman (EET)</option>
+        <option value="Asia/Baghdad">Baghdad (AST)</option>
+        <option value="Asia/Baku">Baku (AZT)</option>
+        <option value="Asia/Bangkok">Bangkok (ICT)</option>
+        <option value="Asia/Beirut">Beirut (EET)</option>
+        <option value="Asia/Colombo">Colombo (IST)</option>
+        <option value="Asia/Dhaka">Dhaka (BST)</option>
+        <option value="Asia/Dubai">Dubai (GST)</option>
+        <option value="Asia/Ho_Chi_Minh">Ho Chi Minh City (ICT)</option>
+        <option value="Asia/Hong_Kong">Hong Kong (HKT)</option>
+        <option value="Asia/Jakarta">Jakarta (WIB)</option>
+        <option value="Asia/Jerusalem">Jerusalem (IST)</option>
+        <option value="Asia/Kabul">Kabul (AFT)</option>
+        <option value="Asia/Karachi">Karachi (PKT)</option>
+        <option value="Asia/Kathmandu">Kathmandu (NPT)</option>
+        <option value="Asia/Kolkata">Kolkata (IST)</option>
+        <option value="Asia/Kuala_Lumpur">Kuala Lumpur (MYT)</option>
+        <option value="Asia/Kuwait">Kuwait (AST)</option>
+        <option value="Asia/Makassar">Makassar (WITA)</option>
+        <option value="Asia/Manila">Manila (PHT)</option>
+        <option value="Asia/Muscat">Muscat (GST)</option>
+        <option value="Asia/Nicosia">Nicosia (EET)</option>
+        <option value="Asia/Riyadh">Riyadh (AST)</option>
+        <option value="Asia/Seoul">Seoul (KST)</option>
+        <option value="Asia/Shanghai">Shanghai (CST)</option>
+        <option value="Asia/Singapore">Singapore (SGT)</option>
+        <option value="Asia/Taipei">Taipei (CST)</option>
+        <option value="Asia/Tashkent">Tashkent (UZT)</option>
+        <option value="Asia/Tbilisi">Tbilisi (GET)</option>
+        <option value="Asia/Tehran">Tehran (IRST)</option>
+        <option value="Asia/Tokyo">Tokyo (JST)</option>
+        <option value="Asia/Ulaanbaatar">Ulaanbaatar (ULAT)</option>
+        <option value="Asia/Vladivostok">Vladivostok (VLAT)</option>
+        <option value="Asia/Yakutsk">Yakutsk (YAKT)</option>
+        <option value="Asia/Yangon">Yangon (MMT)</option>
+        <option value="Asia/Yekaterinburg">Yekaterinburg (YEKT)</option>
+        <option value="Asia/Yerevan">Yerevan (AMT)</option>
+      </optgroup>
+      <optgroup label="Atlantic">
+        <option value="Atlantic/Azores">Azores (AZOT)</option>
+        <option value="Atlantic/Cape_Verde">Cape Verde (CVT)</option>
+        <option value="Atlantic/Reykjavik">Reykjavik (GMT)</option>
+        <option value="Atlantic/South_Georgia">South Georgia (GST)</option>
+      </optgroup>
+      <optgroup label="Australia / Pacific">
+        <option value="Australia/Adelaide">Adelaide (ACST)</option>
+        <option value="Australia/Brisbane">Brisbane (AEST)</option>
+        <option value="Australia/Darwin">Darwin (ACST)</option>
+        <option value="Australia/Hobart">Hobart (AEST)</option>
+        <option value="Australia/Melbourne">Melbourne (AEST)</option>
+        <option value="Australia/Perth">Perth (AWST)</option>
+        <option value="Australia/Sydney">Sydney (AEST)</option>
+        <option value="Pacific/Auckland">Auckland (NZST)</option>
+        <option value="Pacific/Chatham">Chatham Islands (CHAST)</option>
+        <option value="Pacific/Easter">Easter Island (EAST)</option>
+        <option value="Pacific/Fiji">Fiji (FJT)</option>
+        <option value="Pacific/Guam">Guam (ChST)</option>
+        <option value="Pacific/Honolulu">Honolulu (HST)</option>
+        <option value="Pacific/Midway">Midway (SST)</option>
+        <option value="Pacific/Noumea">Noumea (NCT)</option>
+        <option value="Pacific/Pago_Pago">Pago Pago (SST)</option>
+        <option value="Pacific/Port_Moresby">Port Moresby (PGT)</option>
+        <option value="Pacific/Tahiti">Tahiti (TAHT)</option>
+        <option value="Pacific/Tongatapu">Tongatapu (TOT)</option>
+      </optgroup>
+      <optgroup label="Europe">
+        <option value="Europe/Amsterdam">Amsterdam (CET)</option>
+        <option value="Europe/Athens">Athens (EET)</option>
+        <option value="Europe/Belgrade">Belgrade (CET)</option>
+        <option value="Europe/Berlin">Berlin (CET)</option>
+        <option value="Europe/Brussels">Brussels (CET)</option>
+        <option value="Europe/Bucharest">Bucharest (EET)</option>
+        <option value="Europe/Budapest">Budapest (CET)</option>
+        <option value="Europe/Copenhagen">Copenhagen (CET)</option>
+        <option value="Europe/Dublin">Dublin (GMT)</option>
+        <option value="Europe/Helsinki">Helsinki (EET)</option>
+        <option value="Europe/Istanbul">Istanbul (TRT)</option>
+        <option value="Europe/Kiev">Kyiv (EET)</option>
+        <option value="Europe/Lisbon">Lisbon (WET)</option>
+        <option value="Europe/London">London (GMT)</option>
+        <option value="Europe/Luxembourg">Luxembourg (CET)</option>
+        <option value="Europe/Madrid">Madrid (CET)</option>
+        <option value="Europe/Minsk">Minsk (FET)</option>
+        <option value="Europe/Moscow">Moscow (MSK)</option>
+        <option value="Europe/Oslo">Oslo (CET)</option>
+        <option value="Europe/Paris">Paris (CET)</option>
+        <option value="Europe/Prague">Prague (CET)</option>
+        <option value="Europe/Riga">Riga (EET)</option>
+        <option value="Europe/Rome">Rome (CET)</option>
+        <option value="Europe/Samara">Samara (SAMT)</option>
+        <option value="Europe/Sofia">Sofia (EET)</option>
+        <option value="Europe/Stockholm">Stockholm (CET)</option>
+        <option value="Europe/Tallinn">Tallinn (EET)</option>
+        <option value="Europe/Vienna">Vienna (CET)</option>
+        <option value="Europe/Vilnius">Vilnius (EET)</option>
+        <option value="Europe/Warsaw">Warsaw (CET)</option>
+        <option value="Europe/Zurich">Zurich (CET)</option>
+      </optgroup>
+      <optgroup label="Russia / Central Asia">
+        <option value="Asia/Novosibirsk">Novosibirsk (NOVT)</option>
+        <option value="Asia/Krasnoyarsk">Krasnoyarsk (KRAT)</option>
+        <option value="Asia/Irkutsk">Irkutsk (IRKT)</option>
+        <option value="Asia/Magadan">Magadan (MAGT)</option>
+        <option value="Asia/Kamchatka">Kamchatka (PETT)</option>
+        <option value="Asia/Sakhalin">Sakhalin (SAKT)</option>
+        <option value="Asia/Srednekolymsk">Srednekolymsk (SRET)</option>
+      </optgroup>`;
+
+    // Populate all timezone selects from the shared template
+    ['timezone', 'tz1_timezone', 'tz2_timezone', 'tz3_timezone', 'tz4_timezone', 'tz5_timezone']
+      .forEach(id => { document.getElementById(id).innerHTML = TZ_OPTS_HTML; });
+
+    // Show/hide sections based on num_timezones
+    function updateVisibility() {
+      const n = parseInt(document.getElementById('num_timezones').value) || 1;
+      const isMulti = n > 1;
+      document.querySelectorAll('.single-only').forEach(el => {
+        el.style.display = isMulti ? 'none' : '';
+      });
+      document.querySelectorAll('.multi-only').forEach(el => {
+        el.style.display = isMulti ? '' : 'none';
+      });
+      for (let i = 1; i <= 5; i++) {
+        const slot = document.getElementById('slot_' + i);
+        if (slot) slot.style.display = (i <= n) ? '' : 'none';
+      }
+    }
+
+    const CHECKBOXES = [
+      'show_time', 'show_hours', 'show_minutes', 'show_seconds', 'format_24h',
+      'show_date', 'show_day_of_week', 'show_day', 'show_month', 'show_year',
+      'show_label',
+      'tz1_show_label', 'tz2_show_label', 'tz3_show_label', 'tz4_show_label', 'tz5_show_label',
+      'debugLog',
+    ];
+    const SELECTS = [
+      'num_timezones',
+      'date_format', 'month_format', 'dow_format', 'timezone',
+      'tz1_timezone', 'tz2_timezone', 'tz3_timezone', 'tz4_timezone', 'tz5_timezone',
+    ];
+    const TEXTS = [
+      'label_text',
+      'tz1_label', 'tz2_label', 'tz3_label', 'tz4_label', 'tz5_label',
+    ];
+
+    function connectElgatoStreamDeckSocket(port, inUUID, registerEvent, info, actionInfo) {
+      uuid      = inUUID;
+      const ai  = JSON.parse(actionInfo);
+      actionStr = ai.action || '';
+      ws = new WebSocket('ws://127.0.0.1:' + port);
+      ws.onopen = () => {
+        ws.send(JSON.stringify({ event: registerEvent, uuid }));
+        applySettings((ai.payload && ai.payload.settings) || {});
+      };
+      ws.onmessage = (ev) => {
+        const msg = JSON.parse(ev.data);
+        if (msg.event === 'didReceiveSettings') applySettings(msg.payload.settings || {});
+      };
+    }
+
+    function applySettings(s) {
+      const defaults = {
+        show_time: true, show_hours: true, show_minutes: true, show_seconds: false,
+        format_24h: true, show_date: true, show_day_of_week: true,
+        show_day: true, show_month: true, show_year: false,
+        show_label: false,
+        tz1_show_label: false, tz2_show_label: false, tz3_show_label: false,
+        tz4_show_label: false, tz5_show_label: false,
+        debugLog: false,
+      };
+      CHECKBOXES.forEach(id => {
+        const val = s[id] != null ? !!s[id] : (defaults[id] !== undefined ? defaults[id] : false);
+        document.getElementById(id).checked = val;
+      });
+      SELECTS.forEach(id => {
+        const el = document.getElementById(id);
+        if (s[id] != null) el.value = s[id];
+        if (!el.value) el.selectedIndex = 0;
+      });
+      TEXTS.forEach(id => {
+        document.getElementById(id).value = s[id] || '';
+      });
+      if (s.theme)            document.getElementById('theme').value            = s.theme;
+      if (s.refresh_interval) document.getElementById('refresh_interval').value = s.refresh_interval;
+      updateVisibility();
+    }
+
+    function saveSettings() {
+      if (!ws) return;
+      const payload = {};
+      CHECKBOXES.forEach(id => { payload[id] = document.getElementById(id).checked; });
+      SELECTS.forEach(id    => { payload[id] = document.getElementById(id).value; });
+      TEXTS.forEach(id      => { payload[id] = document.getElementById(id).value.trim(); });
+      payload.theme            = document.getElementById('theme').value;
+      payload.refresh_interval = Math.max(1, parseInt(document.getElementById('refresh_interval').value, 10) || 1);
+      ws.send(JSON.stringify({ event: 'setSettings', context: uuid, payload }));
+    }
+
+    // Wire change events
+    CHECKBOXES.forEach(id => document.getElementById(id).addEventListener('change', saveSettings));
+    SELECTS.forEach(id    => {
+      document.getElementById(id).addEventListener('change', id === 'num_timezones'
+        ? () => { updateVisibility(); saveSettings(); }
+        : saveSettings);
+    });
+    TEXTS.forEach(id => {
+      document.getElementById(id).addEventListener('input', saveSettings);
+      document.getElementById(id).addEventListener('blur',  saveSettings);
+    });
+    document.getElementById('theme').addEventListener('change',           saveSettings);
+    document.getElementById('refresh_interval').addEventListener('change', saveSettings);
+  </script>
+</body>
+</html>

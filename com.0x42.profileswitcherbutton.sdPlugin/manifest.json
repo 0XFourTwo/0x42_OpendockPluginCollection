@@ -1,0 +1,39 @@
+{
+  "SDKVersion": 2,
+  "Author": "0xFourTwo",
+  "Description": "Jump directly to a specific profile with a button press.",
+  "Name": "Profile Switcher Button",
+  "UUID": "com.0x42.profileswitcherbutton",
+  "Version": "1.0.0",
+  "Category": "0xFourTwo's collection",
+  "Icon": "images/icon",
+  "CategoryIcon": "images/icon",
+  "CodePathWin": "plugin.js",
+  "CodePathMac": "plugin.js",
+  "CodePathLin": "plugin.js",
+  "Actions": [
+    {
+      "Name": "Profile Switcher Button",
+      "UUID": "com.0x42.profileswitcherbutton.action",
+      "Icon": "images/icon",
+      "Tooltip": "Press to jump directly to a specific profile.",
+      "PropertyInspectorPath": "propertyinspector.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "images/icon",
+          "Name": "Default"
+        }
+      ]
+    }
+  ],
+  "OS": [
+    { "Platform": "linux",   "MinimumVersion": "" },
+    { "Platform": "mac",     "MinimumVersion": "" },
+    { "Platform": "windows", "MinimumVersion": "" }
+  ],
+  "Software": { "MinimumVersion": "5.0" },
+  "Nodejs":   { "Version": "20" }
+}

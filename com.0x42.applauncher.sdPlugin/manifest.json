@@ -1,0 +1,39 @@
+{
+  "SDKVersion": 2,
+  "Author": "0xFourTwo",
+  "Description": "Launch any app with a button press.",
+  "Name": "App Launcher",
+  "UUID": "com.0x42.applauncher",
+  "Version": "1.0.0",
+  "Category": "0xFourTwo's collection",
+  "Icon": "images/icon",
+  "CategoryIcon": "images/icon",
+  "CodePathWin": "plugin.js",
+  "CodePathMac": "plugin.js",
+  "CodePathLin": "plugin.js",
+  "Actions": [
+    {
+      "Name": "App Launcher",
+      "UUID": "com.0x42.applauncher.action",
+      "Icon": "images/icon",
+      "Tooltip": "Press to launch an application.",
+      "PropertyInspectorPath": "propertyinspector.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "images/icon",
+          "Name": "Default"
+        }
+      ]
+    }
+  ],
+  "OS": [
+    { "Platform": "linux",   "MinimumVersion": "" },
+    { "Platform": "mac",     "MinimumVersion": "" },
+    { "Platform": "windows", "MinimumVersion": "" }
+  ],
+  "Software": { "MinimumVersion": "5.0" },
+  "Nodejs":   { "Version": "20" }
+}
